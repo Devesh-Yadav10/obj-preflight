@@ -180,6 +180,12 @@ test('binary and ASCII STL round trip. Reject nonfinite coordinates and truncate
   const b=await binarySTL(m).arrayBuffer();
   assert.deepEqual(geo.parse(stl(b)).v,m.v);
   assert.throws(()=>stl(b.slice(0,-1)));
+  const prefixed=b.slice(0);
+  new Uint8Array(prefixed).set(new TextEncoder().encode('solid sample'));
+  const parsed=geo.parse(stl(prefixed));
+  assert.deepEqual(parsed.v,m.v);
+  assert.deepEqual(parsed.f,m.f);
+  assert.throws(()=>stl(prefixed.slice(0,-1)));
   new DataView(b).setFloat32(96,Infinity,true);
   assert.throws(()=>stl(b));
   assert.throws(()=>stl(new TextEncoder().encode(ascii.replace('endloop','vertex 0 2 1')).buffer));
