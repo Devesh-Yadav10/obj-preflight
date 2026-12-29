@@ -560,6 +560,7 @@ function initializeTools(){
   $('glb').onclick=()=>run('Packing local scene…',()=>packOriginal(current));
   $('split').oninput=()=>{
     const value=$('split').value+'%';
+    $('split').setAttribute('aria-valuetext',value+' source, '+(100-Number($('split').value))+'% '+(current?.url?'WebP':'preview'));
     $('stage').style.setProperty('--share',value);
     $('share').textContent=value;
   };
