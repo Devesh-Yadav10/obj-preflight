@@ -200,6 +200,9 @@ test('only dedicated base color images enter compression, larger results are ign
 test('scores and reduction targets are bounded by the selected budget',()=>{
   assert.equal(autoTarget(20000,8000),40);
   assert.equal(autoTarget(10,8000),100);
+  assert.equal(autoTarget(19,100),100);
+  assert.equal(autoTarget(20,100),75);
+  assert.equal(autoTarget(100,49),45);
   assert.equal(autoTarget(100000,1),5);
   assert.equal(budgetScore(16000,8000),50);
   assert.equal(budgetScore(5,8000),100);
