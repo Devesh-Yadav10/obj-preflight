@@ -2,9 +2,15 @@
 import argparse
 import json
 import math
+import re
 import stat
 import sys
 from pathlib import Path
+
+
+# Match MeshPilot's OBJ syntax before Python accepts digit separators or Unicode digits.
+COORDINATE = re.compile(r'[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?')
+INDEX = re.compile(r'[+-]?[0-9]+')
 
 
 def inspect(lines, budget=None):
@@ -24,6 +30,8 @@ def _inspect(lines, budget, report_unused=False):
         try:
             if kind == 'v':
                 points.append(None)
+                if not all(COORDINATE.fullmatch(s) for s in values[:3]):
+                    raise ValueError('invalid OBJ coordinate')
                 xyz = tuple(map(float, values[:3]))
                 if len(xyz) != 3 or not all(map(math.isfinite, xyz)):
                     raise ValueError('expected three finite coordinates')
@@ -33,7 +41,10 @@ def _inspect(lines, budget, report_unused=False):
                     raise ValueError('face needs at least three corners')
                 ids = []
                 for field in values:
-                    i = int(field.split('/')[0])
+                    token = field.partition('/')[0]
+                    if not INDEX.fullmatch(token):
+                        raise ValueError('invalid OBJ position index')
+                    i = int(token)
                     if not i or abs(i) > len(points) or points[i-1 if i > 0 else i] is None:
                         raise ValueError(f'invalid vertex reference {i}')
                     ids.append(i-1 if i > 0 else len(points)+i)
