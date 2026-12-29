@@ -463,7 +463,7 @@ function performanceText(){
     rows.push('',JSON.stringify(a.name)+'  |  '+(a.overBudget?'OVER BUDGET':'Within budget'));
     if(a.width){
       rows.push(a.width+' × '+a.height+' · '+mb(a.rgba8Bytes)+' decoded');
-      if(a.lastWebP)rows.push('Last WebP export: '+a.lastWebP.summary);
+      if(a.lastWebP)rows.push('Last WebP export: '+a.lastWebP.summary+' · quality '+a.lastWebP.quality+'% · max edge '+fmt(a.lastWebP.maxEdge)+' px');
       if(a.overBudget)rows.push('Resize to '+r.maxImageEdge+' px on the long side.');
     }else{
       rows.push('Triangle budget fit '+budgetScore(a.previewTriangles,r.triangleBudget)+'/100');
