@@ -26,6 +26,20 @@ class MeshTests(unittest.TestCase):
             with self.subTest(face=face):
                 self.assertTrue(inspect(tile+['f '+face])[2])
 
+    def test_obj_numeric_tokens(self):
+        points = ['v 0 0 0', 'v +1.e0 0 0', 'v 0 .5 0']
+        self.assertEqual(inspect(points + ['f +1 -2 -1']), (3, 1, []))
+        for token in ('1_0', '\uff11'):
+            with self.subTest(coordinate=token):
+                _, triangles, issues = inspect([f'v {token} 0 0'] + points[1:] + ['f 1 2 3'])
+                self.assertEqual(triangles, 0)
+                self.assertIn('line 1:', issues[0])
+        for token in ('0_1', '\uff11'):
+            with self.subTest(index=token):
+                _, triangles, issues = inspect(points + [f'f {token} 2 3'])
+                self.assertEqual(triangles, 0)
+                self.assertIn('line 4:', issues[0])
+
     def test_flat(self):
         self.assertIn('zero-area', inspect(tile+['v 2 0 0', 'f 1 2 5'])[2][0])
 
