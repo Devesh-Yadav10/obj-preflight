@@ -1,5 +1,5 @@
 // Only the static application shell. Never cache files, blob URLs or arbitrary queries.
-const prefix='meshpilot-workbench-',version=prefix+'060-2';
+const prefix='meshpilot-workbench-',version=prefix+'060-3';
 const paths=('index.html guide.html repair.html glb-optimizer.html obj-polygon-reducer.html gltf-to-glb.html roblox-mesh-optimizer.html blender-mesh-checker.html mesh-repair.html app.js optimize.js viewer.js demo.js geometry.js gltf.js io.js jobs.js model.js theme.css tools.css manifest.webmanifest meshpilot.svg').split(' ');
 const urls=paths.map(name=>new URL(name,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil(
