@@ -1,4 +1,5 @@
 """Local, dependency-free release checks. Never fetch linked URLs."""
+from html.parser import HTMLParser
 import json
 import re
 from pathlib import Path
@@ -46,7 +47,39 @@ def archive(source, dest, version='0.6.0'):
                 raise ValueError(name)
 
 
+class PackagedScripts(HTMLParser):
+    """Check script tags without loading or executing the page."""
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'base':
+            raise ValueError('Offline pages must not change the base URL')
+        if tag != 'script':
+            return
+        sources = [value for key, value in attrs if key == 'src']
+        if len(sources) != 1 or not sources[0]:
+            raise ValueError('Expected one local script source')
+        name = sources[0].partition('?')[0].removeprefix('./')
+        if name not in NAMES or not name.endswith('.js'):
+            raise ValueError('Script must be a packaged JavaScript file')
+
+
+def check_scripts(html):
+    parser = PackagedScripts()
+    parser.feed(html)
+    parser.close()
+
+
 class OfflineTests(unittest.TestCase):
+    def test_script_sources(self):
+        check_scripts("<script src='./app.js?v=0.6.0'></script>")
+        for html in ("<script SRC='https://example.invalid/unused.js'></script>",
+                     '<script src=//example.invalid/app.js></script>',
+                     '<script src="../app.js"></script>',
+                     '<script>void 0</script>',
+                     '<base href="https://example.invalid/">'):
+            with self.subTest(html=html), self.assertRaises(ValueError):
+                check_scripts(html)
+
     def test_local_shell(self):
         worker = (DOCS / 'sw.js').read_text()
         shell = re.search(r"const paths=\('([^']+)'", worker).group(1).split()
@@ -54,6 +87,7 @@ class OfflineTests(unittest.TestCase):
         for name in NAMES:
             text = (DOCS / name).read_text()
             if name.endswith('.html'):
+                check_scripts(text)
                 self.assertIn('Content-Security-Policy', text)
                 for url in re.findall(r'(?:href|src)="([^"]+)"', text):
                     u = urlsplit(url)
